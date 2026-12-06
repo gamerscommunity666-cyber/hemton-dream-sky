@@ -1,4 +1,3 @@
-
 name: Build HEMTON Dream Sky APK
 
 on:
@@ -6,6 +5,9 @@ on:
   push:
     branches:
       - main
+
+permissions:
+  contents: read
 
 jobs:
   build:
@@ -26,23 +28,28 @@ jobs:
         uses: android-actions/setup-android@v4
         with:
           accept-android-sdk-licenses: true
-          log-accepted-android-sdk-licenses: false
-          packages: ''
 
       - name: Install Android SDK packages
-        run: |
-          sdkmanager "platforms;android-35" "build-tools;35.0.0"
+        run: sdkmanager --install "platforms;android-35" "build-tools;35.0.0"
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.9"
 
+      - name: Verify project files
+        run: |
+          test -f app/src/main/AndroidManifest.xml
+          test -f app/src/main/java/ai/hemton/dreamsky/MainActivity.kt
+          test -f app/build.gradle.kts
+
       - name: Build debug APK
-        run: gradle --no-daemon assembleDebug
+        run: gradle --no-daemon assembleDebug --stacktrace
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: HEMTON-Dream-Sky-APK
           path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          
